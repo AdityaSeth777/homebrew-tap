@@ -6,6 +6,11 @@ class Tessera < Formula
   sha256 "47d68af79ef044019d58370e6101b0c7af501a085614d4012c6d26a6091ba660"
   license "MIT"
 
+  bottle do
+    root_url "https://github.com/AdityaSeth777/homebrew-tap/releases/download/tessera-1.0.0"
+    sha256 cellar: :any, arm64_sequoia: "585d365ae9636cb06b7204b8b8e9b611e0e7fcccd8a29ee18822f236ecc98075"
+  end
+
   depends_on "ffmpeg"
   depends_on :macos
   depends_on "python@3.14"
