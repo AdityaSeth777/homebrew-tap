@@ -55,14 +55,99 @@ jobs:
           name: bottles_${{ matrix.os }}
           path: '*.bottle.*'
 
-  # Release PRs from the Tessera bot publish their bottles and merge on their own once every build passes.
+  # Which casks a pull request changes (empty for formula-only PRs and for pushes).
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      casks: ${{ steps.casks.outputs.casks }}
+    steps:
+      - name: List changed casks
+        id: casks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | select(.status != "removed") | .filename')
+          casks=$(grep -E '^Casks/[^/]+\.rb$' <<< "$files" | sed -E 's|^Casks/||; s|\.rb$||' | paste -sd ' ' - || true)
+          echo "Changed casks: ${casks:-none}"
+          echo "casks=$casks" >> "$GITHUB_OUTPUT"
+
+  # Every changed cask: strict online audit, then a real install from its release URL on each chip.
+  cask:
+    needs: changes
+    if: needs.changes.outputs.casks != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    env:
+      CASKS: ${{ needs.changes.outputs.casks }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@63a2d4d8d4193eab3e62b1b782ff3ab8408f5b29 # 2026.11.09.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Audit
+        run: |
+          owner=$(tr '[:upper:]' '[:lower:]' <<< "$GITHUB_REPOSITORY_OWNER")
+          repo=$(tr '[:upper:]' '[:lower:]' <<< "${GITHUB_REPOSITORY#*/}")
+          tap="$owner/${repo#homebrew-}"
+          echo "TAP=$tap" >> "$GITHUB_ENV"
+          for c in $CASKS; do
+            brew audit --cask --strict --online "$tap/$c"
+          done
+
+      - name: Install
+        run: |
+          for c in $CASKS; do
+            brew install --cask "$TAP/$c"
+          done
+
+      - name: Check Tessera.app
+        if: contains(format(' {0} ', env.CASKS), ' tessera-app ')
+        run: |
+          app=/Applications/Tessera.app
+          test -d "$app"
+          archs=$(lipo -archs "$app/Contents/MacOS/Tessera")
+          echo "Tessera.app is $archs, expected ${{ matrix.arch }}"
+          test "$archs" = "${{ matrix.arch }}"
+          test "$(lipo -archs "$app/Contents/Helpers/ffmpeg")" = "${{ matrix.arch }}"
+          codesign --verify --deep --strict "$app"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist"
+
+      - name: Uninstall
+        if: always()
+        run: |
+          for c in $CASKS; do
+            brew uninstall --cask "$TAP/$c" || true
+          done
+
+  # Release PRs from the Tessera bot publish their bottles and merge on their own once every build
+  # passes: the formula (test-bot) and, when the PR changes a cask, the cask job too.
   # (A workflow may start another workflow_dispatch workflow with GITHUB_TOKEN; that's how this stays token-free.)
   auto-publish:
-    needs: test-bot
+    needs: [test-bot, changes, cask]
     if: >-
+      always() &&
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      startsWith(github.event.pull_request.head.ref, 'tessera-')
+      startsWith(github.event.pull_request.head.ref, 'tessera-') &&
+      needs.test-bot.result == 'success' &&
+      needs.changes.result == 'success' &&
+      (needs.cask.result == 'success' || (needs.cask.result == 'skipped' && needs.changes.outputs.casks == ''))
     runs-on: ubuntu-latest
     permissions:
       actions: write
