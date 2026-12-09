@@ -43,7 +43,12 @@ jobs:
 
       - run: brew test-bot --only-setup
 
+      # Style, readall (--os=all --arch=all) and audit are the same on either chip, so Apple Silicon
+      # runs them. Intel would have to compile shellcheck from source (Homebrew ships no Intel
+      # macOS bottle for it), through a Hackage mirror that currently answers 403, which fails the
+      # job before the formula is ever built and blocks auto-publish.
       - run: brew test-bot --only-tap-syntax
+        if: matrix.os == 'macos-15'
 
       - run: brew test-bot --only-formulae
         if: github.event_name == 'pull_request'
