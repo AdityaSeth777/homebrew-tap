@@ -2,9 +2,14 @@
 class Tessera < Formula
   desc "Photo collages that keep your iPhone's Display P3 color and HDR"
   homepage "https://github.com/AdityaSeth777/Tessera"
-  url "https://github.com/AdityaSeth777/Tessera/releases/download/v1.1.0/tessera-1.1.0.tar.gz"
-  sha256 "566c7ec0f66f301d3612f1099d7b75efe80a3d6234c1dfcdbda48f9371d33327"
+  url "https://github.com/AdityaSeth777/Tessera/releases/download/v1.0.0/tessera-1.0.0.tar.gz"
+  sha256 "47d68af79ef044019d58370e6101b0c7af501a085614d4012c6d26a6091ba660"
   license "MIT"
+
+  bottle do
+    root_url "https://github.com/AdityaSeth777/homebrew-tap/releases/download/tessera-1.0.0"
+    sha256 cellar: :any, arm64_sequoia: "585d365ae9636cb06b7204b8b8e9b611e0e7fcccd8a29ee18822f236ecc98075"
+  end
 
   depends_on "ffmpeg"
   depends_on :macos
@@ -42,19 +47,9 @@ class Tessera < Formula
       sha256 "72f64c1990c424ccaa5ebc3014860220003b28269c41e35b0ad9f104e84baa43"
     end
 
-    resource "pyobjc-framework-coreml" do
-      url "https://files.pythonhosted.org/packages/12/da/69b6290d8da15bf3b81887da0b60c92a092e3a34525506318942570398b1/pyobjc_framework_coreml-13.1-cp314-cp314-macosx_10_15_universal2.whl"
-      sha256 "75fa60e465650c049f1135f7802998d67bb44661df347c6a66669d09dba23961"
-    end
-
     resource "pyobjc-framework-quartz" do
       url "https://files.pythonhosted.org/packages/d0/8f/3392e60db26d5cd28a83966d2ce7b1581d748681e054df4f2864f488b72d/pyobjc_framework_quartz-13.1-cp314-cp314-macosx_10_15_universal2.whl"
       sha256 "00c8a1d2b3927b6cdff43af3cbbe1e19cb78c8eefd277f66ec9b35cfd575537a"
-    end
-
-    resource "pyobjc-framework-vision" do
-      url "https://files.pythonhosted.org/packages/a1/da/b45146e14b21bd1bac163e0ab681086101b8f5a146d8b5c078dbb7a6a85e/pyobjc_framework_vision-13.1-cp314-cp314-macosx_10_15_universal2.whl"
-      sha256 "010fcff659e2eefa2dea1711cb0b74f93cb680939d981ff6f4393de943fe3a9b"
     end
   end
 
@@ -89,19 +84,9 @@ class Tessera < Formula
       sha256 "72f64c1990c424ccaa5ebc3014860220003b28269c41e35b0ad9f104e84baa43"
     end
 
-    resource "pyobjc-framework-coreml" do
-      url "https://files.pythonhosted.org/packages/12/da/69b6290d8da15bf3b81887da0b60c92a092e3a34525506318942570398b1/pyobjc_framework_coreml-13.1-cp314-cp314-macosx_10_15_universal2.whl"
-      sha256 "75fa60e465650c049f1135f7802998d67bb44661df347c6a66669d09dba23961"
-    end
-
     resource "pyobjc-framework-quartz" do
       url "https://files.pythonhosted.org/packages/d0/8f/3392e60db26d5cd28a83966d2ce7b1581d748681e054df4f2864f488b72d/pyobjc_framework_quartz-13.1-cp314-cp314-macosx_10_15_universal2.whl"
       sha256 "00c8a1d2b3927b6cdff43af3cbbe1e19cb78c8eefd277f66ec9b35cfd575537a"
-    end
-
-    resource "pyobjc-framework-vision" do
-      url "https://files.pythonhosted.org/packages/a1/da/b45146e14b21bd1bac163e0ab681086101b8f5a146d8b5c078dbb7a6a85e/pyobjc_framework_vision-13.1-cp314-cp314-macosx_10_15_universal2.whl"
-      sha256 "010fcff659e2eefa2dea1711cb0b74f93cb680939d981ff6f4393de943fe3a9b"
     end
   end
 
