@@ -2,9 +2,9 @@
 cask "tessera-app" do
   arch arm: "AppleSilicon", intel: "Intel"
 
-  version "1.1.1"
-  sha256 arm:   "3de00fde1011612c30e82083452db93580eb6b65d254036689458894d1e6248a",
-         intel: "a0679d52abc44e6471a00b5b6ff16c4b370e6bd597f214675721ec9d36846a3b"
+  version "1.2.0"
+  sha256 arm:   "d45d03f07b4b10b5823b923fd2c94da1b2bf3d36284caaec86e25a4a24077b08",
+         intel: "686cf9abd78aec8f1df9cb5f5811f2c4b6c31dbf91c5a98854c8762cc9aaa374"
 
   url "https://github.com/AdityaSeth777/Tessera/releases/download/v#{version}/Tessera-#{version}-#{arch}.dmg"
   name "Tessera"
