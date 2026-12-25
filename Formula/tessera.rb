@@ -2,14 +2,9 @@
 class Tessera < Formula
   desc "Photo collages that keep your iPhone's Display P3 color and HDR"
   homepage "https://github.com/AdityaSeth777/Tessera"
-  url "https://github.com/AdityaSeth777/Tessera/releases/download/v1.1.1/tessera-1.1.1.tar.gz"
-  sha256 "9ae1a23d054bae700593daa6f8393ee1c28b8502622bdb98eb5a8db20da2af08"
+  url "https://github.com/AdityaSeth777/Tessera/releases/download/v1.2.0/tessera-1.2.0.tar.gz"
+  sha256 "ef7c1a9644a2af7e1d37f0d4a99a3520f4132e921de65ffafa799d778cd28485"
   license "MIT"
-
-  bottle do
-    root_url "https://github.com/AdityaSeth777/homebrew-tap/releases/download/tessera-1.1.1"
-    sha256 cellar: :any, arm64_sequoia: "ab5f4d8ebe5b1d463d3babb617ab4b5e76e924955ae35de3a0010731f4f01052"
-  end
 
   depends_on "ffmpeg"
   depends_on :macos
